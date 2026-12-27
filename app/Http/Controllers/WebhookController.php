@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use App\Jobs\ProcessWebhookJob;
+use InvalidArgumentException;
 
 class WebhookController extends Controller
 {
@@ -34,7 +35,12 @@ class WebhookController extends Controller
     public function generateXml(Request $request): Response
     {
         $generator = new PaymentXmlGenerator();
-        $xml = $generator->generate($request->all());
+
+        try {
+            $xml = $generator->generate($request->all());
+        } catch (InvalidArgumentException $e) {
+            abort(422, $e->getMessage());
+        }
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml',

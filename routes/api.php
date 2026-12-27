@@ -9,5 +9,6 @@ Route::get('/test', function () {
     ]);
 });
 
-Route::post('/webhooks/{bank}', [WebhookController::class, 'handle']);
+Route::post('/webhooks/{bank}', [WebhookController::class, 'handle'])
+    ->whereIn('bank', ['paytech', 'acme']);
 Route::post('/payments/xml', [WebhookController::class, 'generateXml']);
