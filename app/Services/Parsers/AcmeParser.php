@@ -2,6 +2,8 @@
 
 namespace App\Services\Parsers;
 
+use Illuminate\Support\Facades\Log;
+
 class AcmeParser implements BankParserInterface
 {
     public function parse(string $payload): array
@@ -17,6 +19,7 @@ class AcmeParser implements BankParserInterface
 
             $parts = explode("//", $line);
             if (count($parts) < 3) {
+                Log::warning('Skipped a malformed Acme line', ['line' => $line]);
                 continue;
             }
 

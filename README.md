@@ -4,7 +4,9 @@ A Laravel app that handles receiving and sending money for a digital wallet.
 
 ## What it does
 
-**Receiving money:** Banks (PayTech and Acme) send us webhooks whenever a client receives money. We accept the raw payload immediately, log it, and queue it for background processing. Each bank sends data in a different format, so we have a dedicated parser for each one. Duplicate transactions are handled automatically — if the same reference comes in twice, we just skip it.
+**Receiving money:** Banks (PayTech and Acme) send us webhooks whenever a client receives money. We accept the raw payload immediately, log it, and queue it for background processing. Each bank sends data in a different format, so we have a dedicated parser for each one, picked by `ParserFactory`.
+
+Duplicates are skipped. A unique database key on the bank and reference guarantees it, even when two workers process the same transaction at the same moment.
 
 **Sending money:** When we need to send money, we generate an XML document that the bank understands. The generator handles conditional fields.
 
@@ -62,6 +64,18 @@ Send a **POST** request with a raw JSON body to test the XML generator:
         "charge_details": "RB"
     }
     ```
+
+## Tests
+
+```bash
+php artisan test
+```
+
+The tests cover both parsers, repeated webhooks and the XML rules.
+
+## Limits
+
+The challenge does not define a signature scheme for the banks, so the webhook endpoint accepts unsigned requests. A real integration has to verify each bank's signature first.
 
 ## Tech
 

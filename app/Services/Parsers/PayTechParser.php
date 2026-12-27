@@ -2,6 +2,8 @@
 
 namespace App\Services\Parsers;
 
+use Illuminate\Support\Facades\Log;
+
 class PayTechParser implements BankParserInterface
 {
     public function parse(string $payload): array
@@ -15,16 +17,22 @@ class PayTechParser implements BankParserInterface
                 continue;
             }
 
-            $transactions[] = $this->parseLine($line);
+            $transaction = $this->parseLine($line);
+            if ($transaction === null) {
+                Log::warning('Skipped a malformed PayTech line', ['line' => $line]);
+                continue;
+            }
+
+            $transactions[] = $transaction;
         }
         return $transactions;
     }
 
-    private function parseLine(string $line): array
+    private function parseLine(string $line): ?array
     {
         $parts = explode("#", $line);
         if (count($parts) < 3) {
-            return [];
+            return null;
         }
         $dateAndAmount = $parts[0];
         $reference = $parts[1];
